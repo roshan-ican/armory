@@ -90,7 +90,7 @@ func TestMaintenanceFlowFromAssignmentToFinish(t *testing.T) {
 		t.Fatalf("assign = %d, refresh %q, %s", status, header.Get("HX-Refresh"), body)
 	}
 
-	spoken, cancel := a.hub.SubscribeSpeech()
+	spoken, cancel := englishSpeech(a.hub)
 	defer cancel()
 
 	kiosk := a.browser(t)

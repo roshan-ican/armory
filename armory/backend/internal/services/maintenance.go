@@ -98,7 +98,7 @@ func (s *MaintenanceService) FinishByID(ctx context.Context, adminID, jobID int6
 		return err
 	}
 	log.Printf("maintenance: job %d finished by admin %d", jobID, adminID)
-	s.hub.Say(MaintenanceDoneMessage())
+	s.hub.Speak(live.Speech{En: MaintenanceDoneMessage(), Ar: MaintenanceDoneMessageAr()})
 	s.hub.Publish()
 	return nil
 }
@@ -296,7 +296,7 @@ func (s *MaintenanceService) Finish(ctx context.Context, userID int64) error {
 		return err
 	}
 	log.Printf("maintenance: user %d finished", userID)
-	s.hub.Say(MaintenanceDoneMessage())
+	s.hub.Speak(live.Speech{En: MaintenanceDoneMessage(), Ar: MaintenanceDoneMessageAr()})
 	s.hub.Publish()
 	return nil
 }

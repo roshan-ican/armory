@@ -223,7 +223,7 @@ func TestGreetingFollowsTheHour(t *testing.T) {
 func TestApproveSpeaksThatTheLockerIsOpen(t *testing.T) {
 	ctx := context.Background()
 	f := newFlow(t)
-	spoken, cancel := f.hub.SubscribeSpeech()
+	spoken, cancel := englishSpeech(f.hub)
 	defer cancel()
 	req, err := f.svc.Create(ctx, f.user.ID, "rifle", "")
 	if err != nil {
@@ -256,7 +256,7 @@ func TestCorrectPickMessage(t *testing.T) {
 func spokenFlow(t *testing.T, f flow) (func() string, func(int64)) {
 	t.Helper()
 	ctx := context.Background()
-	spoken, cancel := f.hub.SubscribeSpeech()
+	spoken, cancel := englishSpeech(f.hub)
 	t.Cleanup(cancel)
 	next := func() string {
 		select {
@@ -350,7 +350,7 @@ func TestReturningTheLastGunThanksAndAsksToCloseTheDoor(t *testing.T) {
 		f.svc.SlotChanged(ctx, slotID, 1)
 	}
 
-	spoken, cancel := f.hub.SubscribeSpeech()
+	spoken, cancel := englishSpeech(f.hub)
 	defer cancel()
 
 	put(f.locker.Slots[0].ID)

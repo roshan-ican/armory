@@ -50,7 +50,7 @@ func TestAdminStartsAndFinishesMaintenanceWithoutTablet(t *testing.T) {
 		t.Fatalf("second start = %d, %s", status, body)
 	}
 
-	spoken, cancel := a.hub.SubscribeSpeech()
+	spoken, cancel := englishSpeech(a.hub)
 	defer cancel()
 	status, header, _ = admin.do("POST", idPath("/admin/maintenance/{id}/finish", job.ID), nil, hx)
 	if status != http.StatusOK || header.Get("HX-Refresh") != "true" {

@@ -20,8 +20,18 @@ func (s *Store) CreateFaceEnrollmentRequest(ctx context.Context, name, serviceNo
 }
 
 func (s *Store) ListPendingFaceEnrollmentRequests(ctx context.Context) ([]models.FaceEnrollmentRequest, error) {
+	return s.ListPendingFaceEnrollmentRequestsPage(ctx, -1, 0)
+}
+
+func (s *Store) CountPendingFaceEnrollmentRequests(ctx context.Context) (int, error) {
+	var n int
+	err := s.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM face_enrollment_requests WHERE status = 'pending'").Scan(&n)
+	return n, err
+}
+
+func (s *Store) ListPendingFaceEnrollmentRequestsPage(ctx context.Context, limit, offset int) ([]models.FaceEnrollmentRequest, error) {
 	rows, err := s.db.QueryContext(ctx, `SELECT id, name, service_no, face_refs, status, created_at
-		FROM face_enrollment_requests WHERE status = 'pending' ORDER BY created_at`)
+		FROM face_enrollment_requests WHERE status = 'pending' ORDER BY created_at LIMIT ? OFFSET ?`, limit, offset)
 	if err != nil {
 		return nil, err
 	}

@@ -70,7 +70,7 @@ class Api(private val baseUrl: String) {
         if (!out.optBoolean("matched")) return null
         return Person(
             out.getString("name"), out.optString("greeting"), out.optBoolean("maintenance"), out.optString("say"),
-            out.optString("maintenance_status"),
+            out.optString("maintenance_status"), out.optString("greeting_ar"), out.optString("say_ar"),
         )
     }
 
@@ -78,7 +78,10 @@ class Api(private val baseUrl: String) {
         call("POST", "/api/maintenance/finish")
     }
 
-    fun beginMaintenance(): String = JSONObject(call("POST", "/api/maintenance/begin")).optString("say")
+    fun beginMaintenance(): Line {
+        val out = JSONObject(call("POST", "/api/maintenance/begin"))
+        return Line(out.optString("say"), out.optString("say_ar"))
+    }
 
     fun maintenance(): MaintState {
         val out = JSONObject(call("GET", "/api/maintenance"))
@@ -157,12 +160,16 @@ class Api(private val baseUrl: String) {
         call("POST", "/enroll", body)
     }
 
-    fun watch(onOpen: () -> Unit, onChange: () -> Unit, onSay: (String) -> Unit, onDrop: () -> Unit): EventSource {
+    fun watch(onOpen: () -> Unit, onChange: () -> Unit, onSay: (String, Boolean) -> Unit, onDrop: () -> Unit): EventSource {
         val req = Request.Builder().url("$baseUrl/events?speech=1").header("Accept", "text/event-stream").build()
         val listener = object : EventSourceListener() {
             override fun onOpen(eventSource: EventSource, response: Response) = onOpen()
             override fun onEvent(eventSource: EventSource, id: String?, type: String?, data: String) {
-                if (type == "say") onSay(data) else onChange()
+                when (type) {
+                    "say" -> onSay(data, false)
+                    "say-ar" -> onSay(data, true)
+                    else -> onChange()
+                }
             }
             override fun onFailure(eventSource: EventSource, t: Throwable?, response: Response?) = onDrop()
             override fun onClosed(eventSource: EventSource) = onDrop()

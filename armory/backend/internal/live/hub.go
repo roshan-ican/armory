@@ -8,17 +8,29 @@ type AdminAlert struct {
 	Urgent bool
 }
 
+type Speech struct {
+	En string
+	Ar string
+}
+
+func (s Speech) In(lang string) string {
+	if lang == "ar" && s.Ar != "" {
+		return s.Ar
+	}
+	return s.En
+}
+
 type Hub struct {
 	mu     sync.Mutex
 	subs   map[chan struct{}]struct{}
-	speech map[chan string]struct{}
+	speech map[chan Speech]struct{}
 	alerts map[chan AdminAlert]struct{}
 }
 
 func NewHub() *Hub {
 	return &Hub{
 		subs:   make(map[chan struct{}]struct{}),
-		speech: make(map[chan string]struct{}),
+		speech: make(map[chan Speech]struct{}),
 		alerts: make(map[chan AdminAlert]struct{}),
 	}
 }
@@ -50,8 +62,8 @@ func (h *Hub) Publish() {
 	}
 }
 
-func (h *Hub) SubscribeSpeech() (<-chan string, func()) {
-	ch := make(chan string, 4)
+func (h *Hub) SubscribeSpeech() (<-chan Speech, func()) {
+	ch := make(chan Speech, 4)
 	h.mu.Lock()
 	h.speech[ch] = struct{}{}
 	h.mu.Unlock()
@@ -64,6 +76,10 @@ func (h *Hub) SubscribeSpeech() (<-chan string, func()) {
 }
 
 func (h *Hub) Say(text string) {
+	h.Speak(Speech{En: text})
+}
+
+func (h *Hub) Speak(line Speech) {
 	if h == nil {
 		return
 	}
@@ -71,7 +87,7 @@ func (h *Hub) Say(text string) {
 	defer h.mu.Unlock()
 	for ch := range h.speech {
 		select {
-		case ch <- text:
+		case ch <- line:
 		default:
 		}
 	}

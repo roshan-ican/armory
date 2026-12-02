@@ -224,7 +224,7 @@ func TestMaintenanceFinishKeepsWhateverWasDone(t *testing.T) {
 	f.readings(t, f.l2.ID, 1, 1)
 	f.startJob(t)
 
-	spoken, cancel := f.hub.SubscribeSpeech()
+	spoken, cancel := englishSpeech(f.hub)
 	defer cancel()
 
 	if err := f.svc.SetCapacity(ctx, f.worker.ID, f.l2.ID, 5); err != nil {

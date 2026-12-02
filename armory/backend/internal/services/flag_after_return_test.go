@@ -38,7 +38,7 @@ func TestATakeAfterTheReturnIsFlaggedAndCaughtAtConfirmation(t *testing.T) {
 	f := newFlow(t)
 	req := f.returnedRequest(t, 1)
 
-	spoken, cancel := f.hub.SubscribeSpeech()
+	spoken, cancel := englishSpeech(f.hub)
 	defer cancel()
 
 	f.sensor(t, 2, 0)
@@ -77,7 +77,7 @@ func TestATakeAfterTheReturnIsFlaggedAndCaughtAtConfirmation(t *testing.T) {
 func TestTakingYourOwnGunAgainAfterTheReturnIsFlaggedToo(t *testing.T) {
 	f := newFlow(t)
 	f.returnedRequest(t, 1)
-	spoken, cancel := f.hub.SubscribeSpeech()
+	spoken, cancel := englishSpeech(f.hub)
 	defer cancel()
 
 	f.sensor(t, 1, 0)
@@ -89,7 +89,7 @@ func TestTakingYourOwnGunAgainAfterTheReturnIsFlaggedToo(t *testing.T) {
 func TestATakeWithNoRequestAtAllIsFlagged(t *testing.T) {
 	ctx := context.Background()
 	f := newFlow(t)
-	spoken, cancel := f.hub.SubscribeSpeech()
+	spoken, cancel := englishSpeech(f.hub)
 	defer cancel()
 
 	f.sensor(t, 3, 0)
@@ -116,7 +116,7 @@ func TestAClosedRequestNoLongerExplainsATake(t *testing.T) {
 	ctx := context.Background()
 	f := newFlow(t)
 	req := f.returnedRequest(t, 1)
-	spoken, cancel := f.hub.SubscribeSpeech()
+	spoken, cancel := englishSpeech(f.hub)
 	defer cancel()
 	if problems, err := f.svc.Close(ctx, f.user.ID, req.ID, false); err != nil || len(problems) != 0 {
 		t.Fatalf("close = %v, %v", problems, err)
@@ -139,7 +139,7 @@ func TestNothingIsFlaggedWhileSomeoneIsInMaintenance(t *testing.T) {
 	if err := f.store.StartMaintenance(ctx, job.ID); err != nil {
 		t.Fatal(err)
 	}
-	spoken, cancel := f.hub.SubscribeSpeech()
+	spoken, cancel := englishSpeech(f.hub)
 	defer cancel()
 
 	f.sensor(t, 1, 0)
@@ -162,7 +162,7 @@ func TestAnApprovedRequestStillGetsTheWrongPickWarning(t *testing.T) {
 	if _, err := f.svc.Approve(ctx, f.admin.ID, req.ID); err != nil {
 		t.Fatal(err)
 	}
-	spoken, cancel := f.hub.SubscribeSpeech()
+	spoken, cancel := englishSpeech(f.hub)
 	defer cancel()
 
 	f.sensor(t, 2, 0)

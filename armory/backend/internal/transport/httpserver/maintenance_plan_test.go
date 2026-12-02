@@ -54,7 +54,7 @@ func TestMaintenanceFromRequestToFinishNeedsNoPlan(t *testing.T) {
 		t.Fatalf("approve = %d refresh %q", status, header.Get("HX-Refresh"))
 	}
 
-	spoken, cancel := a.hub.SubscribeSpeech()
+	spoken, cancel := englishSpeech(a.hub)
 	defer cancel()
 
 	kiosk := a.browser(t)

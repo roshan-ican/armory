@@ -9,6 +9,7 @@ import com.armory.kiosk.BuildConfig
 import com.armory.kiosk.data.Api
 import com.armory.kiosk.data.ApiException
 import com.armory.kiosk.data.GunRequest
+import com.armory.kiosk.data.Line
 import com.armory.kiosk.data.Locker
 import com.armory.kiosk.data.MaintState
 import com.armory.kiosk.data.Person
@@ -91,6 +92,7 @@ class KioskViewModel(app: Application) : AndroidViewModel(app) {
     fun beginFace() {
         follower?.cancel()
         enroll = null
+        Language.reset()
         viewModelScope.launch(Dispatchers.IO) { api.logout() }
         _state.update {
             UiState(modelMissing = embedder == null, connected = it.connected, forward = false)
@@ -147,9 +149,10 @@ class KioskViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         _state.update { it.copy(person = person) }
-        speaker.say("${person.greeting.ifEmpty { "Welcome" }} ${person.name.substringBefore(' ')}.")
+        val first = person.name.substringBefore(' ')
+        speaker.say(Line("${person.greeting.ifEmpty { "Welcome" }} $first.", "${person.greetingAr.ifEmpty { "أهلاً" }} $first."))
         if (person.maintenance) {
-            if (person.say.isNotEmpty()) speaker.say(person.say, queue = true)
+            if (person.say.isNotEmpty()) speaker.say(Line(person.say, person.sayAr), queue = true)
             loadMaint()
             go(Step.MAINTENANCE)
             return
@@ -200,7 +203,7 @@ class KioskViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(busy = true, error = "") }
         try {
             val say = withContext(Dispatchers.IO) { api.beginMaintenance() }
-            if (say.isNotEmpty()) speaker.say(say)
+            if (say.en.isNotEmpty()) speaker.say(say)
             loadMaint()
             go(Step.MAINTENANCE)
         } catch (e: ApiException) {
@@ -466,7 +469,7 @@ class KioskViewModel(app: Application) : AndroidViewModel(app) {
                         }
                         _state.update { it.copy(connected = true) }
                     },
-                    onSay = { text -> speaker.say(text) },
+                    onSay = { text, arabic -> speaker.heard(text, arabic) },
                     onDrop = {
                         _state.update { it.copy(connected = false) }
                         closed.complete(Unit)

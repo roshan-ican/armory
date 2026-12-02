@@ -41,7 +41,11 @@ data class Person(
     val maintenance: Boolean = false,
     val say: String = "",
     val maintenanceStatus: String = "",
+    val greetingAr: String = "",
+    val sayAr: String = "",
 )
+
+data class Line(val en: String, val ar: String = "")
 
 data class MaintLocker(val id: Long, val name: String, val kind: String, val capacity: Int, val slots: List<SlotReading>)
 

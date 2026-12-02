@@ -15,15 +15,16 @@ func (s *Server) listUsers(w http.ResponseWriter, r *http.Request) {
 		serverError(w, err)
 		return
 	}
-	pending, err := s.face.PendingEnrollments(r.Context())
+	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
+	enrollments, err := s.face.PendingPage(r.Context(), page)
 	if err != nil {
 		serverError(w, err)
 		return
 	}
 	s.render(w, "users", "layout", map[string]any{
-		"Title":   "People",
-		"Users":   users,
-		"Pending": pending,
+		"Title":       "People",
+		"Users":       users,
+		"Enrollments": enrollments,
 	})
 }
 

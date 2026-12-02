@@ -62,10 +62,10 @@ func TestNilHubPublishIsSafe(t *testing.T) {
 	h.Publish()
 }
 
-func heard(ch <-chan string) (string, bool) {
+func heard(ch <-chan Speech) (string, bool) {
 	select {
-	case text := <-ch:
-		return text, true
+	case line := <-ch:
+		return line.En, true
 	case <-time.After(50 * time.Millisecond):
 		return "", false
 	}
@@ -80,7 +80,7 @@ func TestSayReachesAllSpeechSubscribers(t *testing.T) {
 
 	h.Say("pick from slot 1")
 
-	for _, ch := range []<-chan string{a, b} {
+	for _, ch := range []<-chan Speech{a, b} {
 		text, ok := heard(ch)
 		if !ok || text != "pick from slot 1" {
 			t.Fatalf("got %q, %t", text, ok)

@@ -106,12 +106,12 @@ private fun RackCell(locker: Locker, slot: Slot, picked: Boolean, iconHeight: In
         )
         if (slot.takenBy.isNotEmpty()) {
             Text(
-                "Taken by ${slot.takenBy}", color = Palette.DangerText, fontSize = 10.sp, maxLines = 2,
+                tr("Taken by ${slot.takenBy}", "أخذه ${slot.takenBy}"), color = Palette.DangerText, fontSize = 10.sp, maxLines = 2,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
             )
         } else if (slot.requestedBy.isNotEmpty()) {
             Text(
-                "Requested by ${slot.requestedBy}", color = Palette.Green, fontSize = 10.sp, maxLines = 2,
+                tr("Requested by ${slot.requestedBy}", "طلبه ${slot.requestedBy}"), color = Palette.Green, fontSize = 10.sp, maxLines = 2,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
             )
         }    }

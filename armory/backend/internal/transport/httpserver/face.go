@@ -47,11 +47,12 @@ func (s *Server) matchFace(w http.ResponseWriter, r *http.Request) {
 	}
 	s.startSession(w, r, s.sessions.Start(res.User))
 	out := map[string]any{
-		"matched":  true,
-		"name":     res.User.Name,
-		"role":     res.User.Role,
-		"greeting": services.Greeting(time.Now()),
-		"distance": res.Distance,
+		"matched":     true,
+		"name":        res.User.Name,
+		"role":        res.User.Role,
+		"greeting":    services.Greeting(time.Now()),
+		"greeting_ar": services.GreetingAr(time.Now()),
+		"distance":    res.Distance,
 	}
 	if job, err := s.maintain.Current(r.Context(), res.User.ID); err == nil {
 		out["maintenance_status"] = job.Status

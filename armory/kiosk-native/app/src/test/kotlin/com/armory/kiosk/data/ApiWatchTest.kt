@@ -29,6 +29,7 @@ class ApiWatchTest {
                     out.write(": connected\n\n".toByteArray())
                     out.write("data: changed\n\n".toByteArray())
                     out.write("event: say\ndata: Roshan, you picked the gun from slot 2.\n\n".toByteArray())
+                    out.write("event: say-ar\ndata: لقد أخذت السلاح من الخانة 2.\n\n".toByteArray(Charsets.UTF_8))
                     out.write("data: changed\n\n".toByteArray())
                     out.flush()
                     Thread.sleep(1500)
@@ -50,13 +51,13 @@ class ApiWatchTest {
         val stream = api.watch(
             onOpen = {},
             onChange = { changes.add(1); if (changes.size == 2) done.countDown() },
-            onSay = { said.add(it) },
+            onSay = { text, arabic -> said.add(if (arabic) "ar:$text" else "en:$text") },
             onDrop = {},
         )
 
         assertTrue("stream events did not arrive", done.await(5, TimeUnit.SECONDS))
         stream.cancel()
-        assertEquals(listOf("Roshan, you picked the gun from slot 2."), said.toList())
+        assertEquals(listOf("en:Roshan, you picked the gun from slot 2.", "ar:لقد أخذت السلاح من الخانة 2."), said.toList())
         assertEquals(2, changes.size)
         assertEquals(listOf("/events?speech=1"), requested.toList())
     }

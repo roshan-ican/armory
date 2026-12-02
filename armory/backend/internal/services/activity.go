@@ -10,7 +10,7 @@ import (
 
 const (
 	activityLimit    = 200
-	activityPageSize = 25
+	activityPageSize = 10
 )
 
 type ActivityFilter = database.EventFilter

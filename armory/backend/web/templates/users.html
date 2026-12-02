@@ -13,12 +13,12 @@
       <h2 id="enrollment-title">Enrollment requests</h2>
       <p>Face access remains disabled until you approve the request.</p>
     </div>
-    {{if .Pending}}<span class="count-badge">{{len .Pending}} waiting</span>{{end}}
+    {{if .Enrollments.Total}}<span class="count-badge">{{.Enrollments.Total}} waiting</span>{{end}}
   </div>
 
-  {{if .Pending}}
+  {{if .Enrollments.Requests}}
   <div class="enrollment-list">
-    {{range .Pending}}
+    {{range .Enrollments.Requests}}
     <article class="enrollment-card" id="enrollment-{{.ID}}">
       <div class="person-avatar" aria-hidden="true">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c.7-5 3.2-7.5 7.5-7.5s6.8 2.5 7.5 7.5"/></svg>
@@ -37,6 +37,16 @@
     </article>
     {{end}}
   </div>
+  {{with .Enrollments}}{{if gt .Pages 1}}
+  <nav class="pager" aria-label="Enrollment pages">
+    <span class="pager-count">Showing {{.First}}–{{.Last}} of {{.Total}}</span>
+    <div class="pager-buttons">
+      {{if .HasPrev}}<a class="button-secondary" href="/admin/users?page={{.Prev}}">‹ Older</a>{{else}}<span class="button-secondary pager-off" aria-disabled="true">‹ Older</span>{{end}}
+      <span class="pager-page">Page {{.Page}} of {{.Pages}}</span>
+      {{if .HasNext}}<a class="button-secondary" href="/admin/users?page={{.Next}}">Newer ›</a>{{else}}<span class="button-secondary pager-off" aria-disabled="true">Newer ›</span>{{end}}
+    </div>
+  </nav>
+  {{end}}{{end}}
   {{else}}
   <div class="empty-state">
     <span class="empty-icon" aria-hidden="true">✓</span>

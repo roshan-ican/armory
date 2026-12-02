@@ -160,7 +160,7 @@ func (s *Server) apiBeginMaintenance(w http.ResponseWriter, r *http.Request, ses
 		writeJSONError(w, http.StatusConflict, services.ErrMaintenanceNotFound.Error())
 		return
 	}
-	writeJSON(w, map[string]any{"started": true, "say": services.MaintenanceStartMessage()})
+	writeJSON(w, map[string]any{"started": true, "say": services.MaintenanceStartMessage(), "say_ar": services.MaintenanceStartMessageAr()})
 }
 
 func (s *Server) apiUnlockLocker(w http.ResponseWriter, r *http.Request, sess services.Session) {

@@ -89,6 +89,28 @@ func (s *FaceService) PendingEnrollments(ctx context.Context) ([]models.FaceEnro
 	return s.store.ListPendingFaceEnrollmentRequests(ctx)
 }
 
+const enrollmentPageSize = 10
+
+type EnrollmentPage struct {
+	Pager
+	Requests []models.FaceEnrollmentRequest
+}
+
+func (s *FaceService) PendingPage(ctx context.Context, page int) (EnrollmentPage, error) {
+	total, err := s.store.CountPendingFaceEnrollmentRequests(ctx)
+	if err != nil {
+		return EnrollmentPage{}, err
+	}
+	pager := newPager(total, enrollmentPageSize, page)
+	list, err := s.store.ListPendingFaceEnrollmentRequestsPage(ctx, enrollmentPageSize, pager.offset())
+	if err != nil {
+		return EnrollmentPage{}, err
+	}
+	p := EnrollmentPage{Pager: pager, Requests: list}
+	p.shown(len(list))
+	return p, nil
+}
+
 func (s *FaceService) DecideEnrollment(ctx context.Context, id, adminID int64, approve bool) error {
 	err := s.store.DecideFaceEnrollmentRequest(ctx, id, adminID, approve)
 	switch {

@@ -25,7 +25,7 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 	changes, cancel := s.hub.Subscribe()
 	defer cancel()
 
-	var speech <-chan string
+	var speech <-chan live.Speech
 	if r.URL.Query().Get("speech") == "1" {
 		ch, cancelSpeech := s.hub.SubscribeSpeech()
 		defer cancelSpeech()
@@ -51,8 +51,9 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 			return
 		case <-changes:
 			fmt.Fprint(w, "data: changed\n\n")
-		case text := <-speech:
-			fmt.Fprintf(w, "event: say\ndata: %s\n\n", strings.ReplaceAll(text, "\n", " "))
+		case line := <-speech:
+			fmt.Fprintf(w, "event: say\ndata: %s\n\n", strings.ReplaceAll(line.En, "\n", " "))
+			fmt.Fprintf(w, "event: say-ar\ndata: %s\n\n", strings.ReplaceAll(line.In("ar"), "\n", " "))
 		case alert := <-alerts:
 			kind := "notice"
 			if alert.Urgent {

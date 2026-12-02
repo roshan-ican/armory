@@ -14,7 +14,8 @@ android {
         targetSdk = 36
         versionCode = 2
         versionName = "2.0"
-        buildConfigField("String", "SERVER_URL", "\"https://192.168.4.200:8443\"")
+        val serverUrl = (project.findProperty("serverUrl") as String?) ?: "https://192.168.4.200:8443"
+        buildConfigField("String", "SERVER_URL", "\"$serverUrl\"")
     }
 
     buildTypes {

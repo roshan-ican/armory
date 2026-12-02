@@ -15,7 +15,7 @@ import (
 
 const (
 	recentRequests  = 30
-	requestPageSize = 25
+	requestPageSize = 10
 )
 
 type RequestService struct {
@@ -298,7 +298,7 @@ func (s *RequestService) Approve(ctx context.Context, adminID, id int64) (models
 		log.Printf("open door : %v", err)
 		doorOpened = false
 	}
-	s.hub.Say(ApprovedMessage(req.LockerName, nos, doorOpened))
+	s.hub.Speak(live.Speech{En: ApprovedMessage(req.LockerName, nos, doorOpened), Ar: ApprovedMessageAr(req.LockerName, nos, doorOpened)})
 	s.hub.Publish()
 	return req, nil
 }
@@ -368,7 +368,7 @@ func (s *RequestService) Close(ctx context.Context, actorID, id int64, force boo
 				return nil, err
 			}
 			log.Printf("request %d: close by %s refused, %d problems", id, actor.Name, len(problems))
-			s.hub.Say(CloseProblemsMessage(problems))
+			s.hub.Speak(live.Speech{En: CloseProblemsMessage(problems), Ar: CloseProblemsMessageAr(VerifyReturnAr(req, slots, wrong))})
 			s.hub.Publish()
 			return problems, nil
 		}
@@ -380,7 +380,7 @@ func (s *RequestService) Close(ctx context.Context, actorID, id int64, force boo
 	}
 	s.setReturnState(id, "")
 	log.Printf("request %d: closed by %s", id, actor.Name)
-	s.hub.Say(ClosedMessage())
+	s.hub.Speak(live.Speech{En: ClosedMessage(), Ar: ClosedMessageAr()})
 	s.hub.Publish()
 	return nil, nil
 }
@@ -542,7 +542,7 @@ func (s *RequestService) ApproveReturn(ctx context.Context, adminID, id int64) e
 	s.setReturnState(id, ReturnApproved)
 	s.unlockForReturn(ctx, v)
 	log.Printf("request %d: admin %d approved the return", id, adminID)
-	s.hub.Say(ReturnApprovedMessage(v.Request.LockerName))
+	s.hub.Speak(live.Speech{En: ReturnApprovedMessage(v.Request.LockerName), Ar: ReturnApprovedMessageAr(v.Request.LockerName)})
 	s.hub.Publish()
 	return nil
 }
@@ -553,7 +553,7 @@ func (s *RequestService) DeclineReturn(ctx context.Context, adminID, id int64) e
 	}
 	s.setReturnState(id, ReturnDeclined)
 	log.Printf("request %d: admin %d declined the return", id, adminID)
-	s.hub.Say(ReturnDeclinedMessage())
+	s.hub.Speak(live.Speech{En: ReturnDeclinedMessage(), Ar: ReturnDeclinedMessageAr()})
 	s.hub.Publish()
 	return nil
 }
@@ -641,7 +641,7 @@ func (s *RequestService) handleSlot(ctx context.Context, slotID int64, reading b
 			return
 		}
 		pending := pendingSlotNumbers(approved.Slots)
-		s.hub.Say(WrongPickMessage(info.SlotNo, pending))
+		s.hub.Speak(live.Speech{En: WrongPickMessage(info.SlotNo, pending), Ar: WrongPickMessageAr(info.SlotNo, pending)})
 		s.hub.Alert(AdminWrongPickMessage(approved.UserName, info.SlotNo, pending))
 		s.hub.Publish()
 	case 1:
@@ -653,7 +653,7 @@ func (s *RequestService) handleSlot(ctx context.Context, slotID int64, reading b
 		if id != 0 {
 			log.Printf("request %d: slot %d is back (all back: %t)", id, slotID, done)
 			if done {
-				s.hub.Say(ReturnedMessage())
+				s.hub.Speak(live.Speech{En: ReturnedMessage(), Ar: ReturnedMessageAr()})
 			}
 			s.announceReturned(ctx, id, slotID, done)
 			s.hub.Publish()
@@ -671,7 +671,7 @@ func (s *RequestService) flagLooseTake(ctx context.Context, slotID int64, info d
 			return
 		}
 		log.Printf("request %d: locker %d slot %d emptied after the request was returned", returned.ID, info.LockerID, info.SlotNo)
-		s.hub.Say(TakenAfterReturnMessage(info.SlotNo))
+		s.hub.Speak(live.Speech{En: TakenAfterReturnMessage(info.SlotNo), Ar: TakenAfterReturnMessageAr(info.SlotNo)})
 		s.hub.Alert(AdminTakenAfterReturnMessage(returned.UserName, info.SlotNo))
 		s.hub.Publish()
 		return
@@ -681,7 +681,7 @@ func (s *RequestService) flagLooseTake(ctx context.Context, slotID int64, info d
 		return
 	}
 	log.Printf("locker %d slot %d: gun left with no approved request", info.LockerID, info.SlotNo)
-	s.hub.Say(UnauthorizedTakeMessage(info.SlotNo))
+	s.hub.Speak(live.Speech{En: UnauthorizedTakeMessage(info.SlotNo), Ar: UnauthorizedTakeMessageAr(info.SlotNo)})
 	s.hub.Alert(AdminUnauthorizedTakeMessage(info.SlotNo))
 	s.hub.Publish()
 }
@@ -691,7 +691,7 @@ func (s *RequestService) announceCorrect(ctx context.Context, requestID, slotID 
 	if err != nil {
 		return
 	}
-	s.hub.Say(CorrectPickMessage(info.SlotNo, last))
+	s.hub.Speak(live.Speech{En: CorrectPickMessage(info.SlotNo, last), Ar: CorrectPickMessageAr(info.SlotNo, last)})
 	s.hub.Notice(AdminCorrectPickMessage(s.requesterName(ctx, requestID), info.SlotNo, last))
 }
 
