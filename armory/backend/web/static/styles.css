@@ -1985,3 +1985,113 @@ section + section {
   right: 14px;
   z-index: 20;
 }
+
+.self-entry {
+  margin-bottom: 42px;
+}
+.self-entry-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  min-height: 84px;
+  padding: 18px 20px 18px 22px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  white-space: normal;
+  height: auto;
+  cursor: pointer;
+  transition: background 0.25s, transform 0.12s;
+}
+.self-entry-row:hover {
+  background: color-mix(in srgb, var(--surface) 90%, var(--text) 10%);
+}
+.self-entry-row:active {
+  transform: scale(0.99);
+}
+.self-entry-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.self-entry.on .self-entry-row {
+  background: color-mix(in srgb, var(--surface) 84%, var(--green) 16%);
+}
+.self-entry-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+}
+.self-entry-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.self-entry-head strong {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.self-entry-state {
+  color: var(--secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.self-entry.on .self-entry-state {
+  color: var(--green);
+}
+.self-entry-desc {
+  color: var(--secondary);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.self-entry-row .switch {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 26%, transparent);
+  transition: background 0.25s;
+}
+.self-entry-row .switch i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.3s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.self-entry-row[aria-checked="true"] .switch {
+  background: var(--green);
+}
+.self-entry-row[aria-checked="true"] .switch i {
+  transform: translateX(20px);
+}
+[dir="rtl"] .self-entry-row[aria-checked="true"] .switch i {
+  transform: translateX(-20px);
+}
+.self-entry-row.htmx-request {
+  cursor: progress;
+}
+.self-entry-error:empty {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .self-entry-row,
+  .self-entry-row .switch,
+  .self-entry-row .switch i {
+    transition: none;
+  }
+}
+@media (max-width: 640px) {
+  .self-entry-row {
+    gap: 16px;
+    padding: 16px 16px 16px 18px;
+  }
+}

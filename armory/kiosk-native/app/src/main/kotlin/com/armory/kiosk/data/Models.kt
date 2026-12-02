@@ -43,6 +43,7 @@ data class Person(
     val maintenanceStatus: String = "",
     val greetingAr: String = "",
     val sayAr: String = "",
+    val selfEntry: Boolean = false,
 )
 
 data class Line(val en: String, val ar: String = "")

@@ -32,7 +32,7 @@ import okhttp3.sse.EventSource
 
 enum class Step {
     FACE, WELCOME, MAINT_HOME, MAINTENANCE, CATALOG, GUNS, REVIEW, WAITING, OPEN, WRONG, COLLECTED, DECLINED, RETURNED, CLOSED,
-    ENROLL_NAME, ENROLL_FACE, ENROLL_PENDING,
+    ENROLL_NAME, ENROLL_FACE, ENROLL_PENDING, ENTERED,
 }
 
 data class UiState(
@@ -151,6 +151,13 @@ class KioskViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(person = person) }
         val first = person.name.substringBefore(' ')
         speaker.say(Line("${person.greeting.ifEmpty { "Welcome" }} $first.", "${person.greetingAr.ifEmpty { "أهلاً" }} $first."))
+        if (person.selfEntry) {
+            speaker.say(Line("The door is open.", "الباب مفتوح."), queue = true)
+            go(Step.ENTERED)
+            delay(6000)
+            if (_state.value.step == Step.ENTERED) beginFace()
+            return
+        }
         if (person.maintenance) {
             if (person.say.isNotEmpty()) speaker.say(Line(person.say, person.sayAr), queue = true)
             loadMaint()

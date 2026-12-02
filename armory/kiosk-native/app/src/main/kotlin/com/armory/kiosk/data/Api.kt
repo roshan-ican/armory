@@ -70,7 +70,7 @@ class Api(private val baseUrl: String) {
         if (!out.optBoolean("matched")) return null
         return Person(
             out.getString("name"), out.optString("greeting"), out.optBoolean("maintenance"), out.optString("say"),
-            out.optString("maintenance_status"), out.optString("greeting_ar"), out.optString("say_ar"),
+            out.optString("maintenance_status"), out.optString("greeting_ar"), out.optString("say_ar"), out.optBoolean("self_entry"),
         )
     }
 

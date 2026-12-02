@@ -117,3 +117,9 @@ CREATE TABLE IF NOT EXISTS maintenance_snapshots (
     guns_present INTEGER NOT NULL,
     PRIMARY KEY (job_id, locker_id)
 ) STRICT;
+
+
+CREATE TABLE IF NOT EXISTS settings (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+) STRICT;

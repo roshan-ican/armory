@@ -86,7 +86,9 @@ func serve(ctx context.Context, cfg config.Config) error {
 
 	maintenance := services.NewMaintenanceService(store, outputs, hub)
 
-	srv, err := httpserver.New(lockers, activity, users, face, requests, maintenance, sessions, hub)
+	entry := services.NewEntryService(store, outputs, hub)
+
+	srv, err := httpserver.New(lockers, activity, users, face, requests, maintenance, entry, sessions, hub)
 	if err != nil {
 		return err
 	}

@@ -2,6 +2,7 @@ package httpserver
 
 import (
 	"errors"
+	"log"
 	"net/http"
 	"time"
 
@@ -54,9 +55,18 @@ func (s *Server) matchFace(w http.ResponseWriter, r *http.Request) {
 		"greeting_ar": services.GreetingAr(time.Now()),
 		"distance":    res.Distance,
 	}
+	onMaintenance := false
 	if job, err := s.maintain.Current(r.Context(), res.User.ID); err == nil {
 		out["maintenance_status"] = job.Status
-		out["maintenance"] = job.Status == models.MaintenanceActive
+		onMaintenance = job.Status == models.MaintenanceActive
+		out["maintenance"] = onMaintenance
+	}
+	if !onMaintenance {
+		opened, err := s.entry.Enter(r.Context(), res.User)
+		if err != nil {
+			log.Printf("self entry: %v", err)
+		}
+		out["self_entry"] = opened
 	}
 	writeJSON(w, out)
 }

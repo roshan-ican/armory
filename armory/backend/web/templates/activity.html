@@ -62,6 +62,7 @@
             {{else if eq .Type "maintenance_assigned"}}<span class="status status-waiting"><i></i>Maintenance assigned</span>
             {{else if eq .Type "maintenance_started"}}<span class="status status-in"><i></i>Maintenance started</span>
             {{else if eq .Type "maintenance_finished"}}<span class="status status-returned"><i></i>Maintenance finished</span>
+            {{else if eq .Type "self_entry"}}<span class="status status-in"><i></i>Self entry</span>
             {{else if eq .Type "maintenance_cancelled"}}<span class="status status-muted"><i></i>Maintenance cancelled</span>
             {{else}}{{.Type}}{{end}}
             {{if .Details}}<small class="muted">{{.Details}}</small>{{end}}

@@ -41,7 +41,7 @@ func TestArabicMessages(t *testing.T) {
 }
 
 func TestGreetingArFollowsTheHour(t *testing.T) {
-	for hour, want := range map[int]string{0: "صباح الخير", 11: "صباح الخير", 12: "مساء الخير", 17: "مساء الخير", 23: "مساء الخير"} {
+	for hour, want := range map[int]string{0: "صباح الخير", 11: "صباح الخير", 12: "مساء الخير", 15: "مساء الخير", 16: "طاب مساؤك", 23: "طاب مساؤك"} {
 		if got := GreetingAr(time.Date(2026, 11, 27, hour, 59, 0, 0, time.UTC)); got != want {
 			t.Errorf("%d:59 = %q, want %q", hour, got, want)
 		}

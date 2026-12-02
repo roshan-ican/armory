@@ -23,10 +23,13 @@ func slotNounAr(count int) string {
 }
 
 func GreetingAr(at time.Time) string {
-	if at.Hour() < 12 {
+	switch hour := at.Hour(); {
+	case hour < 12:
 		return "صباح الخير"
+	case hour < 16:
+		return "مساء الخير"
 	}
-	return "مساء الخير"
+	return "طاب مساؤك"
 }
 
 func WrongPickMessageAr(picked int64, expected []int64) string {

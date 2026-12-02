@@ -19,18 +19,19 @@ type Server struct {
 	face     *services.FaceService
 	requests *services.RequestService
 	maintain *services.MaintenanceService
+	entry    *services.EntryService
 	sessions *services.Sessions
 	caPath   string
 	hub      *live.Hub
 	pages    map[string]*template.Template
 }
 
-func New(lockers *services.LockerService, activity *services.ActivityService, users *services.UserService, face *services.FaceService, requests *services.RequestService, maintain *services.MaintenanceService, sessions *services.Sessions, hub *live.Hub) (*Server, error) {
+func New(lockers *services.LockerService, activity *services.ActivityService, users *services.UserService, face *services.FaceService, requests *services.RequestService, maintain *services.MaintenanceService, entry *services.EntryService, sessions *services.Sessions, hub *live.Hub) (*Server, error) {
 	pages, err := loadPages("lockers", "activity", "users", "requests", "login")
 	if err != nil {
 		return nil, err
 	}
-	return &Server{lockers: lockers, activity: activity, users: users, face: face, requests: requests, maintain: maintain, sessions: sessions, hub: hub, pages: pages}, nil
+	return &Server{lockers: lockers, activity: activity, users: users, face: face, requests: requests, maintain: maintain, entry: entry, sessions: sessions, hub: hub, pages: pages}, nil
 }
 
 func (s *Server) ServeCA(path string) {
@@ -88,6 +89,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /admin/users/badge", s.adminOnly(s.peopleBadge))
 	mux.HandleFunc("POST /admin/users/{id}/remove", s.adminOnly(s.removeUser))
 	mux.HandleFunc("POST /admin/users/{id}/rename", s.adminOnly(s.renameUser))
+	mux.HandleFunc("POST /admin/self-entry", s.adminOnlyWithSession(s.setSelfEntry))
 	mux.HandleFunc("POST /admin/users/{id}/maintenance", s.adminOnlyWithSession(s.assignMaintenance))
 	mux.HandleFunc("POST /admin/maintenance/{id}/approve", s.adminOnlyWithSession(s.approveMaintenance))
 	mux.HandleFunc("POST /admin/maintenance/{id}/cancel", s.adminOnlyWithSession(s.cancelMaintenance))

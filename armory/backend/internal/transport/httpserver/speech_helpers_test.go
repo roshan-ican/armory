@@ -22,7 +22,7 @@ func TestFaceSignInCarriesAnArabicGreeting(t *testing.T) {
 	a := newApp(t, true)
 	got := a.browser(t).signIn(a.user.ID)
 	switch got["greeting_ar"] {
-	case "صباح الخير", "مساء الخير":
+	case "صباح الخير", "مساء الخير", "طاب مساؤك":
 	default:
 		t.Fatalf("greeting_ar = %v", got["greeting_ar"])
 	}

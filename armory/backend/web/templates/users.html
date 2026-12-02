@@ -7,6 +7,8 @@
   <span class="record-count">{{len .Users}} active</span>
 </div>
 
+{{template "self_entry" .SelfEntry}}
+
 <section class="people-section" aria-labelledby="enrollment-title">
   <div class="section-heading">
     <div>
@@ -132,4 +134,23 @@
   </div>
   <p id="person-error-{{.ID}}" class="form-error person-error" role="alert"></p>
 </article>
+{{end}}
+
+{{define "self_entry"}}
+<section class="self-entry{{if .}} on{{end}}" id="self-entry" aria-labelledby="self-entry-title">
+  <button class="self-entry-row" type="button" role="switch" aria-checked="{{if .}}true{{else}}false{{end}}"
+    aria-labelledby="self-entry-title" aria-describedby="self-entry-desc"
+    hx-post="/admin/self-entry" hx-vals='{"on": "{{if .}}0{{else}}1{{end}}"}' hx-target="#self-entry" hx-select="unset" hx-swap="outerHTML"
+    hx-on::before-request="this.setAttribute('aria-checked', this.getAttribute('aria-checked') !== 'true'); this.closest('.self-entry').classList.toggle('on')">
+    <span class="self-entry-text">
+      <span class="self-entry-head">
+        <strong id="self-entry-title">Self entry</strong>
+        <span class="self-entry-state">{{if .}}On{{else}}Off{{end}}</span>
+      </span>
+      <span class="self-entry-desc" id="self-entry-desc">{{if .}}Any enrolled person opens the door with their face. Lockers stay locked.{{else}}Turn on to let enrolled people open the door with their face. Lockers stay locked.{{end}}</span>
+    </span>
+    <span class="switch" aria-hidden="true"><i></i></span>
+  </button>
+  <p class="form-error self-entry-error" id="self-entry-error" role="alert"></p>
+</section>
 {{end}}

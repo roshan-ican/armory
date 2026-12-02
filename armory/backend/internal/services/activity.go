@@ -45,6 +45,7 @@ var activityTypes = []ActivityType{
 	{"maintenance_started", "Maintenance started"},
 	{"maintenance_finished", "Maintenance finished"},
 	{"maintenance_cancelled", "Maintenance cancelled"},
+	{"self_entry", "Self entry"},
 }
 
 type ActivityService struct {

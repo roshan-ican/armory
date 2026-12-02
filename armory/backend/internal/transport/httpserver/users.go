@@ -21,11 +21,35 @@ func (s *Server) listUsers(w http.ResponseWriter, r *http.Request) {
 		serverError(w, err)
 		return
 	}
+	selfEntry, err := s.entry.Enabled(r.Context())
+	if err != nil {
+		serverError(w, err)
+		return
+	}
 	s.render(w, "users", "layout", map[string]any{
 		"Title":       "People",
 		"Users":       users,
 		"Enrollments": enrollments,
+		"SelfEntry":   selfEntry,
 	})
+}
+
+func (s *Server) setSelfEntry(w http.ResponseWriter, r *http.Request, sess services.Session) {
+	err := s.entry.SetEnabled(r.Context(), sess.UserID, r.FormValue("on") == "1")
+	if errors.Is(err, services.ErrNotAdmin) {
+		http.Error(w, err.Error(), http.StatusForbidden)
+		return
+	}
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	on, err := s.entry.Enabled(r.Context())
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	s.render(w, "users", "self_entry", on)
 }
 
 func (s *Server) createUser(w http.ResponseWriter, r *http.Request) {

@@ -83,6 +83,7 @@ private fun titleOf(step: Step): String = when (step) {
     Step.ENROLL_NAME -> tr("Your details", "بياناتك")
     Step.ENROLL_FACE -> tr("Face capture", "التقاط الوجه")
     Step.ENROLL_PENDING -> tr("Request sent", "تم إرسال الطلب")
+    Step.ENTERED -> tr("Self entry", "دخول ذاتي")
 }
 
 @Composable
@@ -119,6 +120,7 @@ fun KioskApp(model: KioskViewModel, cameraGranted: Boolean) {
                         Step.CLOSED -> Simple("✓", Palette.Green, tr("COMPLETE", "مكتمل"), tr("All good", "كل شيء على ما يرام"), tr("Everything is back in place. Please close the locker door as you leave.", "كل شيء في مكانه. يرجى إغلاق باب الخزانة عند المغادرة."), tr("Done", "تم"), model::beginFace)
                         Step.ENROLL_NAME -> EnrollNameStep(model, state)
                         Step.ENROLL_FACE -> EnrollFaceStep(model, state, cameraGranted)
+                        Step.ENTERED -> Simple("✓", Palette.Green, tr("SELF ENTRY", "دخول ذاتي"), tr("Door open", "الباب مفتوح"), tr("Go ahead. The lockers stay locked.", "تفضل بالدخول. الخزائن تبقى مغلقة."), tr("Done", "تم"), model::beginFace)
                         Step.ENROLL_PENDING -> Simple("✓", Palette.Green, tr("SUBMITTED", "تم الإرسال"), tr("Request sent", "تم إرسال الطلب"), tr("An admin must approve your enrollment before your face can be used.", "يجب أن يوافق المسؤول على تسجيلك قبل استخدام وجهك."), tr("Return to face scan", "العودة إلى مسح الوجه"), model::beginFace)
                     }
                 }
@@ -244,7 +246,7 @@ private fun WelcomeStep(model: KioskViewModel, state: UiState) {
     val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
     val local = if (hour < 12) "morning" else if (hour < 18) "afternoon" else "evening"
     val greeting = if (Language.arabic) {
-        state.person?.greetingAr.orEmpty().ifEmpty { if (hour < 12) "صباح الخير" else "مساء الخير" }
+        state.person?.greetingAr.orEmpty().ifEmpty { if (hour < 12) "صباح الخير" else if (hour < 16) "مساء الخير" else "طاب مساؤك" }
     } else {
         state.person?.greeting.orEmpty().ifEmpty { "Good $local" }
     }

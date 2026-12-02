@@ -60,7 +60,8 @@ func newApp(t *testing.T, enrollAdmin bool) *app {
 	hw := &recordingHardware{}
 	requests := services.NewRequestService(store, hw, hub)
 	maintain := services.NewMaintenanceService(store, hw, hub)
-	srv, err := httpserver.New(lockers, services.NewActivityService(store), users, face, requests, maintain, services.NewSessions(), hub)
+	entry := services.NewEntryService(store, hw, hub)
+	srv, err := httpserver.New(lockers, services.NewActivityService(store), users, face, requests, maintain, entry, services.NewSessions(), hub)
 	if err != nil {
 		t.Fatal(err)
 	}
