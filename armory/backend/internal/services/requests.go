@@ -591,17 +591,8 @@ func (s *RequestService) RefreshLockerAlarm(ctx context.Context, lockerID int64,
 	if ip == "" {
 		return
 	}
-	on := false
-	if approved, err := s.store.ApprovedRequestInLocker(ctx, lockerID); err == nil {
-		wrong, err := s.store.WrongSlots(ctx, approved.ID)
-		on = err == nil && len(wrong) > 0
-	}
-	if !on {
-		if returned, err := s.store.UnclosedReturnedRequestInLocker(ctx, lockerID); err == nil {
-			wrong, err := s.store.WrongSlots(ctx, returned.ID)
-			on = err == nil && len(wrong) > 0
-		}
-	}
+	wrong, err := s.store.HasWrongSlotInLocker(ctx, lockerID)
+	on := err == nil && wrong
 	if !on {
 		unauthorized, err := s.store.HasUnauthorizedEmpty(ctx, lockerID)
 		on = err == nil && unauthorized

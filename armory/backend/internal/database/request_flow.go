@@ -113,7 +113,11 @@ func (s *Store) GetSlotInfo(ctx context.Context, slotID int64) (SlotInfo, error)
 }
 
 func (s *Store) ApprovedRequestInLocker(ctx context.Context, lockerID int64) (models.Request, error) {
-	return s.oneRequest(ctx, " WHERE r.status IN ('approved', 'collected') AND r.requested_locker_id = ? ORDER BY r.id LIMIT 1", lockerID)
+	return s.oneRequest(ctx, `
+        WHERE r.status IN ('approved', 'collected')
+          AND r.requested_locker_id = ?
+        ORDER BY r.status = 'approved' DESC, r.id DESC
+        LIMIT 1`, lockerID)
 }
 
 func (s *Store) RecordWrongGun(ctx context.Context, slotID, requestID int64) error {
@@ -144,6 +148,22 @@ func (s *Store) WrongSlots(ctx context.Context, requestID int64) ([]int64, error
 		out = append(out, n)
 	}
 	return out, rows.Err()
+}
+
+func (s *Store) HasWrongSlotInLocker(ctx context.Context, lockerId int64) (bool, error) {
+	var ok bool
+	err := s.db.QueryRowContext(ctx,
+		`
+		SELECT EXISTS (
+			SELECT 1
+			FROM events e
+			JOIN slots s ON s.id = e.slot_id
+			JOIN requests r ON r.id = e.request_id
+			WHERE s.locker_id = ? AND s.active = 1 AND s.reading = 0
+				AND e.type = 'wrong_gun'
+				AND (r.status IN ('approved', 'collected') OR (r.status = 'returned' AND r.closed_at IS NULL))
+		)`, lockerId).Scan(&ok)
+	return ok, err
 }
 
 func (s *Store) CountAvailable(ctx context.Context, kind string) (int64, error) {
